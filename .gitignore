@@ -1,0 +1,55 @@
+--- .gitignore (原始)
+
+
++++ .gitignore (修改后)
+```
+# Compiled and build artifacts
+*.pyc
+__pycache__/
+*.o
+*.obj
+dist/
+build/
+
+# Dependencies
+.venv/
+venv/
+node_modules/
+
+# Logs and temp files
+*.log
+*.tmp
+*.swp
+
+# Environment
+.env
+.env.local
+.env.*
+
+# Editors
+.vscode/
+.idea/
+
+# OS specific
+.DS_Store
+Thumbs.db
+
+# Coverage
+coverage/
+htmlcov/
+.coverage
+
+# Python specific
+*.py[cod]
+*$py.class
+*.so
+.Python
+eggs/
+.egg-info/
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Web specific
+*.min.js
+*.min.css
+```
