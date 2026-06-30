@@ -1,7 +1,3 @@
---- admin/berita/edit.php (原始)
-
-
-+++ admin/berita/edit.php (修改后)
 <?php
 // admin/berita/edit.php - Edit Berita (CRUD Update)
 require_once '../cek-login.php';
@@ -51,15 +47,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $title = trim($_POST['title']);
     $category_id = !empty($_POST['category_id']) ? (int)$_POST['category_id'] : null;
     $excerpt = trim($_POST['excerpt']);
-    $content = $_POST['content'];
+    $content = trim($_POST['content']);
     $status = $_POST['status'];
     $is_featured = isset($_POST['is_featured']) ? 1 : 0;
 
-    // Validasi
+    // Validasi - HANYA JUDUL WAJIB
     if (empty($title)) {
         $error = "Judul berita harus diisi!";
-    } elseif (empty($content)) {
-        $error = "Konten berita harus diisi!";
     } else {
         // Generate slug baru jika judul berubah
         if ($title != $berita['title']) {
@@ -113,6 +107,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 } elseif ($status != 'published') {
                     $published_at = null;
                 }
+                
+                // Jika konten kosong, buat konten default
+                if (empty($content)) {
+                    $content = '<p><em>Konten berita belum tersedia. Silakan hubungi admin untuk informasi lebih lanjut.</em></p>';
+                }
 
                 $stmt = $pdo->prepare("
                     UPDATE posts SET
@@ -147,7 +146,6 @@ $page_title = "Edit Berita";
     <title><?= $page_title ?> - Admin HIMASTI</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script src="https://cdn.tiny.mce.com/1/tinymce/6/tinymce.min.js" referrerpolicy="origin"></script>
     <style>
         body { background: #f4f6f8; font-family: 'Segoe UI', sans-serif; }
         .sidebar { width: 250px; background: #1a2a3a; color: white; position: fixed; height: 100vh; overflow-y: auto; }
@@ -161,6 +159,18 @@ $page_title = "Edit Berita";
         .menu-divider { color: #7f8c8d; font-size: 11px; padding: 15px 20px 5px; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
         .main { margin-left: 250px; padding: 30px; }
         .content-card { background: white; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); padding: 25px; }
+        .placeholder-image { 
+            width: 100%; 
+            height: 200px; 
+            background: #f0f0f0; 
+            border: 2px dashed #ddd;
+            border-radius: 8px;
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            color: #999;
+            margin-bottom: 10px;
+        }
         @media (max-width: 768px) { .sidebar { width: 100%; height: auto; position: relative; } .main { margin-left: 0; } }
     </style>
 </head>
@@ -196,6 +206,11 @@ $page_title = "Edit Berita";
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
         <?php endif; ?>
+        
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle me-2"></i>
+            <strong>Tips:</strong> Hanya <strong>Judul</strong> yang wajib diisi. Field lainnya opsional.
+        </div>
 
         <div class="content-card">
             <form method="POST" enctype="multipart/form-data">
@@ -208,27 +223,34 @@ $page_title = "Edit Berita";
                         <div class="mb-3">
                             <label for="excerpt" class="form-label">Ringkasan (Excerpt)</label>
                             <textarea class="form-control" id="excerpt" name="excerpt" rows="3"><?= htmlspecialchars($berita['excerpt'] ?? '') ?></textarea>
+                            <small class="text-muted">Opsional</small>
                         </div>
                         <div class="mb-3">
-                            <label for="content" class="form-label">Konten Berita <span class="text-danger">*</span></label>
-                            <textarea class="form-control" id="content" name="content" rows="15" required><?= $berita['content'] ?></textarea>
+                            <label for="content" class="form-label">Konten Berita</label>
+                            <textarea class="form-control" id="content" name="content" rows="15" style="font-family: monospace;"><?= htmlspecialchars($berita['content']) ?></textarea>
+                            <small class="text-muted">Opsional - Jika kosong, akan tampil pesan default. Bisa gunakan HTML: &lt;b&gt;tebal&lt;/b&gt;, &lt;i&gt;miring&lt;/i&gt;, &lt;p&gt;paragraf&lt;/p&gt;</small>
                         </div>
                     </div>
                     <div class="col-lg-4">
                         <div class="mb-3">
                             <label for="image" class="form-label">Gambar Utama</label>
-                            <?php if ($berita['image'] != 'default.jpg'): ?>
+                            <?php if ($berita['image'] != 'default.jpg' && file_exists('../../assets/uploads/' . $berita['image'])): ?>
                                 <img src="../../assets/uploads/<?= htmlspecialchars($berita['image']) ?>" alt="Gambar saat ini" class="img-thumbnail mb-2" style="max-width: 100%;">
                             <?php else: ?>
-                                <img src="https://via.placeholder.com/300x200?text=No+Image" alt="Tidak ada gambar" class="img-thumbnail mb-2" style="max-width: 100%;">
+                                <div class="placeholder-image">
+                                    <div class="text-center">
+                                        <i class="fas fa-image fa-3x mb-2"></i>
+                                        <p class="mb-0">Tidak ada gambar</p>
+                                    </div>
+                                </div>
                             <?php endif; ?>
                             <input type="file" class="form-control" id="image" name="image" accept="image/*">
-                            <small class="text-muted">Upload gambar baru untuk mengganti.</small>
+                            <small class="text-muted">Upload gambar baru untuk mengganti. (Opsional)</small>
                         </div>
                         <div class="mb-3">
                             <label for="category_id" class="form-label">Kategori</label>
                             <select class="form-select" id="category_id" name="category_id">
-                                <option value="">-- Pilih Kategori --</option>
+                                <option value="">-- Pilih Kategori (Opsional) --</option>
                                 <?php foreach ($categories as $cat): ?>
                                     <option value="<?= $cat['id'] ?>" <?= $berita['category_id'] == $cat['id'] ? 'selected' : '' ?>><?= htmlspecialchars($cat['name']) ?></option>
                                 <?php endforeach; ?>
@@ -238,7 +260,7 @@ $page_title = "Edit Berita";
                             <label for="status" class="form-label">Status</label>
                             <select class="form-select" id="status" name="status">
                                 <option value="draft" <?= $berita['status'] == 'draft' ? 'selected' : '' ?>>Draft</option>
-                                <option value="published" <?= $berita['status'] == 'published' ? 'selected' : '' ?>>Published</option>
+                                <option value="published" <?= $berita['status'] == 'published' ? 'selected' : '' ?>>Published (Langsung Tayang)</option>
                                 <option value="archived" <?= $berita['status'] == 'archived' ? 'selected' : '' ?>>Archived</option>
                             </select>
                         </div>
@@ -257,14 +279,5 @@ $page_title = "Edit Berita";
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        tinymce.init({
-            selector: '#content',
-            language: 'id',
-            plugins: 'anchor autolink charmap codesample emoticons image link lists media searchreplace table visualblocks wordcount',
-            toolbar: 'undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | link image media table | align lineheight | numlist bullist indent outdent | emoticons charmap | removeformat',
-            height: 500
-        });
-    </script>
 </body>
 </html>
