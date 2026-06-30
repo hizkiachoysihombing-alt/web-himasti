@@ -1,7 +1,4 @@
---- README.md (原始)
 
-
-+++ README.md (修改后)
 # Website Prodi Informatika IT Del
 
 Website portal akademik untuk Program Studi Informatika, Institut Teknologi Del.
