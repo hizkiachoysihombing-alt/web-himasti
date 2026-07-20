@@ -4,6 +4,15 @@ require_once 'config/database.php';
 $page_title = "Agenda - HIMASTI IT Del";
 $current_page = 'agenda';
 
+// ==========================================
+// AUTO-UPDATE: Ubah status agenda yang sudah lewat menjadi 'done' secara otomatis
+// ==========================================
+try {
+    $pdo->exec("UPDATE events SET status = 'done' WHERE event_date < CURDATE() AND status IN ('upcoming', 'ongoing')");
+} catch (PDOException $e) {
+    // Abaikan error agar tidak mengganggu tampilan
+}
+
 // Ambil agenda yang aktif
 try {
     $stmt = $pdo->query("

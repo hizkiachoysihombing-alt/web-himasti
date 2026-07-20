@@ -12,7 +12,7 @@ $page_title = 'Beranda';
 // Ambil statistik
 try {
     $stats = [
-        'mahasiswa' => 250, // Bisa diganti query ke database jika ada tabel mahasiswa
+        'mahasiswa' => 250, 
         'dosen' => $pdo->query("SELECT COUNT(*) FROM lecturers WHERE is_active=1")->fetchColumn() ?: 15,
         'alumni' => $pdo->query("SELECT COUNT(*) FROM alumni WHERE is_active=1")->fetchColumn() ?: 100,
         'prestasi' => 45
@@ -70,25 +70,114 @@ include 'includes/header.php';
 include 'includes/navbar.php';
 ?>
 
-<!-- Hero Section -->
-<section class="hero-section">
-    <div class="container">
-        <div class="row align-items-center">
-            <div class="col-lg-8">
-                <h1>Program Studi Informatika<br>Institut Teknologi Del</h1>
-                <p>Membentuk lulusan informatika yang unggul, profesional, inovatif, dan mampu berkontribusi melalui teknologi untuk kemajuan bangsa.</p>
-                <div class="hero-buttons">
-                    <a href="profil.php" class="btn btn-primary btn-lg">
-                        <i class="fas fa-info-circle me-2"></i>Lihat Profil
-                    </a>
-                    <a href="akademik.php" class="btn btn-outline-light btn-lg">
-                        <i class="fas fa-book me-2"></i>Kurikulum
-                    </a>
-                    <a href="https://spmbdel.del.ac.id/login" target="_blank" class="btn btn-success btn-lg">
-                        <i class="fas fa-user-plus me-2"></i>Daftar Sekarang
-                    </a>
+<!-- Hero Section dengan Slider -->
+<section class="hero-section position-relative" style="min-height: 600px;">
+    <!-- Bootstrap Carousel -->
+    <div id="heroCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="5000">
+        <div class="carousel-inner" style="height: 600px;">
+            
+            <!-- Slide 1: Mahasiswa di Lab -->
+            <div class="carousel-item active">
+                <div class="position-absolute w-100 h-100" style="background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.7)), url('assets/uploads/lab-komputer.jpg'); background-size: cover; background-position: center;"></div>
+                <div class="container position-relative h-100">
+                    <div class="row h-100 align-items-center">
+                        <div class="col-lg-8 text-white">
+                            <h1 class="display-3 fw-bold mb-4">Program Studi Informatika<br>Institut Teknologi Del</h1>
+                            <p class="lead mb-4">Membentuk lulusan informatika yang unggul, profesional, inovatif, dan mampu berkontribusi melalui teknologi untuk kemajuan bangsa.</p>
+                            <div class="d-flex gap-3">
+                                <a href="profil.php" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-info-circle me-2"></i>Lihat Profil
+                                </a>
+                                <a href="akademik.php" class="btn btn-outline-light btn-lg">
+                                    <i class="fas fa-book me-2"></i>Kurikulum
+                                </a>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
+
+            <!-- Slide 2: Kegiatan Belajar -->
+            <div class="carousel-item">
+                <div class="position-absolute w-100 h-100" style="background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.7)), url('assets/uploads/kegiatan-belajar.jpg'); background-size: cover; background-position: center;"></div>
+                <div class="container position-relative h-100">
+                    <div class="row h-100 align-items-center">
+                        <div class="col-lg-8 text-white">
+                            <h1 class="display-3 fw-bold mb-4">Pembelajaran Berbasis Teknologi</h1>
+                            <p class="lead mb-4">Kurikulum modern yang disesuaikan dengan kebutuhan industri teknologi informasi terkini.</p>
+                            <div class="d-flex gap-3">
+                                <a href="akademik.php" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-graduation-cap me-2"></i>Lihat Kurikulum
+                                </a>
+                                <a href="https://spmbdel.del.ac.id/login" target="_blank" class="btn btn-success btn-lg">
+                                    <i class="fas fa-user-plus me-2"></i>Daftar Sekarang
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 3: Prestasi -->
+            <div class="carousel-item">
+                <div class="position-absolute w-100 h-100" style="background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.7)), url('assets/uploads/prestasi.jpg'); background-size: cover; background-position: center;"></div>
+                <div class="container position-relative h-100">
+                    <div class="row h-100 align-items-center">
+                        <div class="col-lg-8 text-white">
+                            <h1 class="display-3 fw-bold mb-4">Berprestasi di Berbagai Bidang</h1>
+                            <p class="lead mb-4">Mahasiswa kami aktif berkompetisi dan meraih prestasi di tingkat nasional dan internasional.</p>
+                            <div class="d-flex gap-3">
+                                <a href="berita.php" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-trophy me-2"></i>Lihat Prestasi
+                                </a>
+                                <a href="profil.php" class="btn btn-outline-light btn-lg">
+                                    <i class="fas fa-users me-2"></i>Tentang Kami
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 4: Fasilitas -->
+            <div class="carousel-item">
+                <div class="position-absolute w-100 h-100" style="background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.7)), url('assets/uploads/fasilitas.jpg'); background-size: cover; background-position: center;"></div>
+                <div class="container position-relative h-100">
+                    <div class="row h-100 align-items-center">
+                        <div class="col-lg-8 text-white">
+                            <h1 class="display-3 fw-bold mb-4">Fasilitas Modern dan Lengkap</h1>
+                            <p class="lead mb-4">Laboratorium komputer dengan perangkat terbaru untuk mendukung pembelajaran praktis.</p>
+                            <div class="d-flex gap-3">
+                                <a href="profil.php" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-laptop me-2"></i>Lihat Fasilitas
+                                </a>
+                                <a href="kontak.php" class="btn btn-outline-light btn-lg">
+                                    <i class="fas fa-envelope me-2"></i>Hubungi Kami
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Carousel Controls -->
+        <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Previous</span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Next</span>
+        </button>
+
+        <!-- Carousel Indicators -->
+        <div class="carousel-indicators">
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2" aria-label="Slide 3"></button>
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="3" aria-label="Slide 4"></button>
         </div>
     </div>
 </section>
@@ -133,8 +222,12 @@ include 'includes/navbar.php';
 <section class="section bg-light">
     <div class="container">
         <div class="row align-items-center">
-            <div class="col-lg-6 mb-4 mb-lg-0">
-                <img src="assets/img/about-informatika.jpg" alt="Tentang Informatika IT Del" class="img-fluid rounded shadow" onerror="this.src='https://via.placeholder.com/600x400?text=Informatika+IT+Del'">
+            <div class="col-lg-6 mb-4 mb-lg-0 text-center">
+                <img src="assets/uploads/logo-himasti.jpeg" 
+                     alt="Logo HIMASTI" 
+                     class="img-fluid rounded shadow" 
+                     style="max-width: 400px; background: white; padding: 30px;"
+                     onerror="this.style.display='none'">
             </div>
             <div class="col-lg-6">
                 <h2 class="section-title text-start">Tentang Prodi Informatika</h2>
@@ -237,17 +330,62 @@ include 'includes/navbar.php';
             <?php else: ?>
                 <?php foreach ($berita_terbaru as $berita): ?>
                     <div class="col-md-6 col-lg-4">
-                        <div class="card-custom">
-                            <img src="<?= !empty($berita['image']) && $berita['image'] != 'default.jpg' ? BASE_URL . 'assets/uploads/' . $berita['image'] : 'https://via.placeholder.com/400x250?text=Berita' ?>" alt="<?= htmlspecialchars($berita['title']) ?>">
-                            <div class="card-body">
-                                <?php if (!empty($berita['category_name'])): ?>
-                                    <span class="card-category"><?= htmlspecialchars($berita['category_name']) ?></span>
-                                <?php endif; ?>
-                                <h5 class="card-title"><?= htmlspecialchars($berita['title']) ?></h5>
-                                <p class="card-excerpt"><?= potong_teks(strip_tags($berita['excerpt'] ?? $berita['content']), 100) ?></p>
-                                <div class="card-meta">
-                                    <small><i class="far fa-calendar me-1"></i><?= format_tanggal_indonesia($berita['published_at']) ?></small>
-                                    <a href="detail-berita.php?slug=<?= $berita['slug'] ?>" class="text-decoration-none">Baca selengkapnya <i class="fas fa-arrow-right"></i></a>
+                        <div class="card border-0 shadow-sm h-100 berita-card" 
+                             style="transition: all 0.3s ease; cursor: pointer;"
+                             onclick="window.location.href='detail/detail-berita.php?slug=<?= htmlspecialchars($berita['slug']) ?>';">
+                            
+                            <?php 
+                            $image_path = 'assets/uploads/' . $berita['image'];
+                            $has_image = !empty($berita['image']) && $berita['image'] != 'default.jpg' && file_exists($image_path);
+                            ?>
+                            
+                            <!-- Gambar -->
+                            <?php if ($has_image): ?>
+                                <img src="<?= htmlspecialchars($image_path) ?>" 
+                                     class="card-img-top" 
+                                     alt="<?= htmlspecialchars($berita['title']) ?>"
+                                     style="height: 220px; object-fit: cover;">
+                            <?php else: ?>
+                                <!-- Placeholder dengan background netral -->
+                                <div style="height: 220px; background-color: #f1f5f9; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid #e2e8f0;">
+                                    <i class="fas fa-newspaper" style="font-size: 3rem; color: #cbd5e1;"></i>
+                                </div>
+                            <?php endif; ?>
+                            
+                            <div class="card-body p-4">
+                                <!-- Kategori & Tanggal -->
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <?php if (!empty($berita['category_name'])): ?>
+                                        <span class="badge bg-primary bg-opacity-10 text-primary">
+                                            <?= htmlspecialchars($berita['category_name']) ?>
+                                        </span>
+                                    <?php endif; ?>
+                                    <small class="text-muted">
+                                        <i class="fas fa-calendar me-1"></i>
+                                        <?= date('d M Y', strtotime($berita['published_at'])) ?>
+                                    </small>
+                                </div>
+                                
+                                <!-- Judul -->
+                                <h5 class="card-title mb-3" style="color: var(--primary-dark);">
+                                    <?= htmlspecialchars($berita['title']) ?>
+                                </h5>
+                                
+                                <!-- Excerpt -->
+                                <p class="card-text text-muted mb-3">
+                                    <?= htmlspecialchars(substr(strip_tags($berita['excerpt'] ?? $berita['content']), 0, 100)) ?>...
+                                </p>
+                                
+                                <!-- Author & Action -->
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <small class="text-muted">
+                                        <i class="fas fa-user me-1"></i> <?= htmlspecialchars($berita['author_name'] ?? 'Admin') ?>
+                                    </small>
+                                    <a href="detail/detail-berita.php?slug=<?= htmlspecialchars($berita['slug']) ?>" 
+                                       class="btn btn-sm btn-primary"
+                                       onclick="event.stopPropagation();">
+                                        Baca <i class="fas fa-arrow-right ms-1"></i>
+                                    </a>
                                 </div>
                             </div>
                         </div>
@@ -262,6 +400,31 @@ include 'includes/navbar.php';
         </div>
     </div>
 </section>
+
+<!-- Custom CSS untuk hover effect -->
+<style>
+.berita-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1) !important;
+}
+
+/* Hero Carousel Custom Styles */
+.carousel-item {
+    height: 600px;
+}
+
+.carousel-indicators button {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    margin: 0 5px;
+}
+
+.carousel-control-prev,
+.carousel-control-next {
+    width: 5%;
+}
+</style>
 
 <!-- Agenda Section -->
 <section class="section">
@@ -279,20 +442,22 @@ include 'includes/navbar.php';
             <?php else: ?>
                 <?php foreach ($agenda_terdekat as $agenda): ?>
                     <div class="col-md-6 col-lg-4">
-                        <div class="card-custom">
+                        <div class="card border-0 shadow-sm h-100 berita-card" style="cursor: pointer;" onclick="window.location.href='detail/detail-agenda.php?slug=<?= htmlspecialchars($agenda['slug']) ?>';">
                             <div class="bg-primary text-white p-3 text-center">
                                 <h3 class="mb-0"><?= date('d', strtotime($agenda['event_date'])) ?></h3>
                                 <small><?= date('M Y', strtotime($agenda['event_date'])) ?></small>
                             </div>
-                            <div class="card-body">
-                                <h5 class="card-title"><?= htmlspecialchars($agenda['title']) ?></h5>
-                                <p class="card-excerpt"><?= potong_teks(strip_tags($agenda['description'] ?? ''), 80) ?></p>
-                                <div class="card-meta">
-                                    <small><i class="fas fa-map-marker-alt me-1"></i><?= htmlspecialchars($agenda['location'] ?? 'Lokasi TBD') ?></small>
+                            <div class="card-body p-4">
+                                <h5 class="card-title mb-3" style="color: var(--primary-dark);"><?= htmlspecialchars($agenda['title']) ?></h5>
+                                <p class="card-text text-muted mb-3"><?= potong_teks(strip_tags($agenda['description'] ?? ''), 80) ?></p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <small class="text-muted">
+                                        <i class="fas fa-map-marker-alt me-1"></i><?= htmlspecialchars($agenda['location'] ?? 'Lokasi TBD') ?>
+                                    </small>
+                                    <a href="detail/detail-agenda.php?slug=<?= htmlspecialchars($agenda['slug']) ?>" class="btn btn-sm btn-primary" onclick="event.stopPropagation();">
+                                        Detail <i class="fas fa-arrow-right ms-1"></i>
+                                    </a>
                                 </div>
-                                <a href="detail-agenda.php?slug=<?= $agenda['slug'] ?>" class="btn btn-sm btn-outline-primary mt-3 w-100">
-                                    Detail Acara
-                                </a>
                             </div>
                         </div>
                     </div>

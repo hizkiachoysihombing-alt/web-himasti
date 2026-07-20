@@ -160,8 +160,9 @@ include 'includes/navbar.php';
                              alt="<?= htmlspecialchars($berita['title']) ?>"
                              style="height: 280px; object-fit: cover;">
                     <?php else: ?>
-                        <div style="height: 280px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center;">
-                            <i class="fas fa-newspaper" style="font-size: 5rem; color: white; opacity: 0.5;"></i>
+                        <!-- PERBAIKAN: Background netral & elegan (tanpa gradasi mencolok) -->
+                        <div style="height: 280px; background-color: #f1f5f9; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid #e2e8f0;">
+                            <i class="fas fa-newspaper" style="font-size: 4rem; color: #cbd5e1;"></i>
                         </div>
                     <?php endif; ?>
                     
@@ -250,8 +251,9 @@ include 'includes/navbar.php';
                              alt="<?= htmlspecialchars($berita['title']) ?>"
                              style="height: 220px; object-fit: cover;">
                     <?php else: ?>
-                        <div style="height: 220px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center;">
-                            <i class="fas fa-newspaper" style="font-size: 4rem; color: white; opacity: 0.5;"></i>
+                        <!-- PERBAIKAN: Background netral & elegan (tanpa gradasi mencolok) -->
+                        <div style="height: 220px; background-color: #f1f5f9; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid #e2e8f0;">
+                            <i class="fas fa-newspaper" style="font-size: 3rem; color: #cbd5e1;"></i>
                         </div>
                     <?php endif; ?>
                     
@@ -320,7 +322,7 @@ include 'includes/navbar.php';
 <style>
 .berita-card:hover {
     transform: translateY(-5px);
-    box-shadow: 0 10px 25px rgba(0,0,0,0.15) !important;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1) !important;
 }
 </style>
 

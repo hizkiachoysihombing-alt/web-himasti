@@ -1,114 +1,80 @@
 <?php
-// profil.php - Halaman Profil HIMASTI (Data Dinamis dari Database)
+// profil.php - Halaman Profil HIMASTI (Sepenuhnya Dinamis dari Database)
 require_once 'config/database.php';
 
 // Set judul halaman
 $page_title = 'Profil HIMASTI - Himpunan Mahasiswa Sarjana Informatika';
 
 // ========================================
-// AMBIL DATA DARI DATABASE
+// 1. AMBIL SEMUA DATA SETTINGS DALAM 1 QUERY (Efisien & Profesional)
 // ========================================
-
-// Fungsi helper untuk ambil setting
-function getSetting($pdo, $key, $default = '') {
-    try {
-        $stmt = $pdo->prepare("SELECT value FROM profile_settings WHERE key_name = ?");
-        $stmt->execute([$key]);
-        $result = $stmt->fetchColumn();
-        return $result !== false ? $result : $default;
-    } catch (PDOException $e) {
-        return $default;
-    }
-}
-
-// 1. Ambil Visi, Tentang, Sejarah dari tabel profile_settings
-$visi = getSetting($pdo, 'visi', 'Menjadi himpunan mahasiswa yang unggul, profesional, dan berkontribusi aktif dalam pengembangan teknologi informasi.');
-$tentang_himasti = getSetting($pdo, 'tentang', 'HIMASTI (Himpunan Mahasiswa Sarjana Informatika) adalah organisasi kemahasiswaan resmi yang menaungi seluruh mahasiswa Program Studi Informatika di Institut Teknologi Del.');
-$sejarah_himasti = getSetting($pdo, 'sejarah', 'Sejak berdirinya Program Studi Informatika di IT Del, HIMASTI telah menjadi motor penggerak kegiatan kemahasiswaan.');
-
-// 2. Ambil Misi dari tabel misi
+$settings = [];
 try {
-    $stmt = $pdo->query("SELECT isi_misi FROM misi WHERE is_active = 1 ORDER BY urutan ASC");
-    $misi = $stmt->fetchAll(PDO::FETCH_COLUMN);
-    
-    // Fallback kalau kosong
-    if (empty($misi)) {
-        $misi = [
-            "Menjadi wadah aspirasi dan pengembangan potensi mahasiswa Informatika IT Del",
-            "Meningkatkan kualitas akademik dan soft skill anggota",
-            "Menyelenggarakan kegiatan yang mendukung pengembangan teknologi",
-            "Mempererat tali silaturahmi antar mahasiswa",
-            "Membangun kerjasama dengan berbagai pihak",
-            "Berkontribusi kepada masyarakat melalui pengabdian berbasis teknologi"
-        ];
+    $stmt = $pdo->query("SELECT key_name, value FROM profile_settings");
+    while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+        $settings[$row['key_name']] = $row['value'];
     }
 } catch (PDOException $e) {
-    $misi = ["Data misi belum tersedia."];
+    error_log("Gagal mengambil data profil: " . $e->getMessage());
 }
 
-// 3. Ambil Pengurus dari tabel pengurus
+// Assign ke variabel dengan fallback pesan profesional yang singkat
+$visi            = $settings['visi'] ?? 'Data visi sedang dalam proses pembaruan oleh pengurus baru.';
+$misi_text       = $settings['misi'] ?? 'Data misi sedang dalam proses pembaruan oleh pengurus baru.';
+$tentang_himasti = $settings['tentang'] ?? 'Deskripsi HIMASTI sedang dalam proses pembaruan.';
+$sejarah_himasti = $settings['sejarah'] ?? 'Sejarah HIMASTI sedang dalam proses dokumentasi ulang.';
+
+// ========================================
+// 2. AMBIL DATA PENGURUS (Tanpa Dummy Data)
+// ========================================
+$pengurus_inti = [];
+$pengurus_koor = [];
+
 try {
     $stmt = $pdo->query("SELECT * FROM pengurus WHERE is_active = 1 ORDER BY kategori ASC, urutan ASC");
     $pengurus_raw = $stmt->fetchAll();
     
-    // Format data pengurus
-    $pengurus = [];
     foreach ($pengurus_raw as $p) {
-        $pengurus[] = [
+        $pengurus_data = [
             'jabatan' => $p['jabatan'],
             'nama' => $p['nama'],
-            'foto' => !empty($p['foto']) ? 'assets/img/pengurus/' . $p['foto'] : '',
+            // Semua foto sekarang konsisten diambil dari assets/uploads/
+            'foto' => !empty($p['foto']) ? $p['foto'] : 'avatar-default.jpg', 
             'prodi' => $p['prodi'] ?: 'Informatika',
             'kategori' => $p['kategori']
         ];
-    }
-    
-    // Pisahkan pengurus inti dan koordinator
-    $pengurus_inti = array_filter($pengurus, function($p) { return $p['kategori'] === 'inti'; });
-    $pengurus_koor = array_filter($pengurus, function($p) { return $p['kategori'] === 'koordinator'; });
-    
-    // Fallback kalau kosong
-    if (empty($pengurus)) {
-        $pengurus_inti = [
-            ['jabatan' => 'Ketua Umum', 'nama' => 'Nama Ketua', 'foto' => '', 'prodi' => 'Informatika'],
-            ['jabatan' => 'Wakil Ketua', 'nama' => 'Nama Wakil', 'foto' => '', 'prodi' => 'Informatika'],
-            ['jabatan' => 'Sekretaris', 'nama' => 'Nama Sekretaris', 'foto' => '', 'prodi' => 'Informatika'],
-            ['jabatan' => 'Bendahara', 'nama' => 'Nama Bendahara', 'foto' => '', 'prodi' => 'Informatika'],
-        ];
-        $pengurus_koor = [];
+        
+        if ($p['kategori'] === 'inti') {
+            $pengurus_inti[] = $pengurus_data;
+        } elseif ($p['kategori'] === 'koordinator') {
+            $pengurus_koor[] = $pengurus_data;
+        }
     }
 } catch (PDOException $e) {
-    $pengurus_inti = [];
-    $pengurus_koor = [];
+    error_log("Gagal mengambil data pengurus: " . $e->getMessage());
 }
 
-// 4. Ambil Program Unggulan dari tabel program_unggulan
+// ========================================
+// 3. AMBIL DATA PROGRAM UNGGULAN (Tanpa Dummy Data)
+// ========================================
+$program_unggulan = [];
 try {
     $stmt = $pdo->query("SELECT * FROM program_unggulan WHERE is_active = 1 ORDER BY urutan ASC");
     $program_unggulan = $stmt->fetchAll();
-    
-    // Fallback kalau kosong
-    if (empty($program_unggulan)) {
-        $program_unggulan = [
-            ['icon' => 'bi-code-slash', 'judul' => 'Workshop Teknologi', 'deskripsi' => 'Pelatihan programming dan teknologi terkini'],
-            ['icon' => 'bi-trophy', 'judul' => 'Kompetisi Programming', 'deskripsi' => 'Lomba programming tingkat nasional'],
-            ['icon' => 'bi-people', 'judul' => 'Study Group', 'deskripsi' => 'Kelompok belajar rutin'],
-            ['icon' => 'bi-heart', 'judul' => 'Bakti Sosial', 'deskripsi' => 'Pengabdian masyarakat'],
-            ['icon' => 'bi-mic', 'judul' => 'Seminar & Talkshow', 'deskripsi' => 'Sharing dengan praktisi industri'],
-            ['icon' => 'bi-cup-hot', 'judul' => 'Gathering', 'deskripsi' => 'Kegiatan olahraga dan silaturahmi'],
-        ];
-    }
 } catch (PDOException $e) {
-    $program_unggulan = [];
+    error_log("Gagal mengambil data program: " . $e->getMessage());
 }
 
-// 5. Hitung statistik
+// ========================================
+// 4. HITUNG STATISTIK
+// ========================================
+$jumlah_pengurus = 0;
+$jumlah_program = 0;
 try {
-    $jumlah_pengurus = $pdo->query("SELECT COUNT(*) FROM pengurus WHERE is_active = 1")->fetchColumn();
-    $jumlah_program = $pdo->query("SELECT COUNT(*) FROM program_unggulan WHERE is_active = 1")->fetchColumn();
+    $jumlah_pengurus = $pdo->query("SELECT COUNT(*) FROM pengurus WHERE is_active = 1")->fetchColumn() ?: 0;
+    $jumlah_program = $pdo->query("SELECT COUNT(*) FROM program_unggulan WHERE is_active = 1")->fetchColumn() ?: 0;
 } catch (PDOException $e) {
-    $jumlah_pengurus = 0;
-    $jumlah_program = 0;
+    // Biarkan 0 jika error
 }
 
 include 'includes/header.php';
@@ -137,8 +103,13 @@ include 'includes/navbar.php';
 <section class="py-5">
     <div class="container">
         <div class="row align-items-center mb-5">
-            <div class="col-lg-6 mb-4 mb-lg-0">
-                <img src="assets/img/about-himasti.jpg" alt="Tentang HIMASTI" class="img-fluid rounded shadow" onerror="this.src='https://via.placeholder.com/600x400/1a2a3a/ffffff?text=HIMASTI+IT+Del'">
+            <div class="col-lg-6 mb-4 mb-lg-0 text-center">
+                <!-- PERBAIKAN: Gunakan Logo HIMASTI, bukan avatar -->
+                <img src="assets/uploads/logo-himasti.jpeg" 
+                     alt="Logo HIMASTI" 
+                     class="img-fluid rounded shadow"
+                     style="max-width: 400px; padding: 20px; background: white;"
+                     onerror="this.style.display='none'">
             </div>
             <div class="col-lg-6">
                 <h6 class="text-uppercase fw-bold mb-3" style="color: var(--accent);">Tentang Kami</h6>
@@ -153,7 +124,7 @@ include 'includes/navbar.php';
                                 <i class="bi bi-people-fill text-white"></i>
                             </div>
                             <div>
-                                <h5 class="mb-0" style="color: var(--primary-dark);"><?= $jumlah_pengurus ?>+</h5>
+                                <h5 class="mb-0" style="color: var(--primary-dark);"><?= $jumlah_pengurus ?></h5>
                                 <small class="text-muted">Pengurus Aktif</small>
                             </div>
                         </div>
@@ -164,7 +135,7 @@ include 'includes/navbar.php';
                                 <i class="bi bi-calendar-event text-white"></i>
                             </div>
                             <div>
-                                <h5 class="mb-0" style="color: var(--primary-dark);"><?= $jumlah_program ?>+</h5>
+                                <h5 class="mb-0" style="color: var(--primary-dark);"><?= $jumlah_program ?></h5>
                                 <small class="text-muted">Program Unggulan</small>
                             </div>
                         </div>
@@ -176,23 +147,17 @@ include 'includes/navbar.php';
 </section>
 
 <!-- Visi -->
-<section class="py-5" style="background: var(--light-bg);">
+<section class="py-5">
     <div class="container">
         <div class="row justify-content-center">
             <div class="col-lg-10">
-                <div class="card border-0 shadow-sm overflow-hidden">
-                    <div class="card-body p-5">
-                        <div class="row align-items-center">
-                            <div class="col-md-2 text-center mb-4 mb-md-0">
-                                <div class="rounded-circle d-flex align-items-center justify-content-center mx-auto" style="width: 90px; height: 90px; background: var(--primary-dark);">
-                                    <i class="bi bi-eye-fill text-white" style="font-size: 2.5rem;"></i>
-                                </div>
-                            </div>
-                            <div class="col-md-10">
-                                <h3 class="mb-3" style="color: var(--primary-dark);">Visi HIMASTI</h3>
-                                <p class="lead text-muted mb-0"><?= nl2br(htmlspecialchars($visi)) ?></p>
-                            </div>
-                        </div>
+                <div class="text-center mb-5">
+                    <h6 class="text-uppercase fw-bold" style="color: var(--accent);">Arah Kami</h6>
+                    <h2 style="color: var(--primary-dark);">Visi HIMASTI</h2>
+                </div>
+                <div class="card border-0 shadow-lg p-4 p-md-5" style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); border-left: 5px solid var(--primary-dark);">
+                    <div class="card-body">
+                        <p class="lead text-dark mb-0" style="text-align: justify; line-height: 1.8;"><?= nl2br(htmlspecialchars($visi)) ?></p>
                     </div>
                 </div>
             </div>
@@ -201,7 +166,7 @@ include 'includes/navbar.php';
 </section>
 
 <!-- Misi -->
-<section class="py-5">
+<section class="py-5" style="background: var(--light-bg);">
     <div class="container">
         <div class="row justify-content-center">
             <div class="col-lg-10">
@@ -209,29 +174,18 @@ include 'includes/navbar.php';
                     <h6 class="text-uppercase fw-bold" style="color: var(--accent);">Arah Kami</h6>
                     <h2 style="color: var(--primary-dark);">Misi HIMASTI</h2>
                 </div>
-                <div class="row g-4">
-                    <?php foreach ($misi as $index => $item): ?>
-                    <div class="col-md-6">
-                        <div class="d-flex">
-                            <div class="flex-shrink-0">
-                                <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 50px; height: 50px; background: var(--primary-dark); color: white;">
-                                    <?= $index + 1 ?>
-                                </div>
-                            </div>
-                            <div class="flex-grow-1 ms-3">
-                                <p class="mb-0 text-muted"><?= htmlspecialchars($item) ?></p>
-                            </div>
-                        </div>
+                <div class="card border-0 shadow-lg p-4 p-md-5" style="background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-medium) 100%); border-left: 5px solid var(--accent);">
+                    <div class="card-body">
+                        <p class="lead text-white mb-0" style="text-align: justify; line-height: 1.8;"><?= nl2br(htmlspecialchars($misi_text)) ?></p>
                     </div>
-                    <?php endforeach; ?>
                 </div>
             </div>
         </div>
     </div>
 </section>
 
-<!-- Nilai-Nilai HIMASTI (Tetap Hardcode - Jarang Berubah) -->
-<section class="py-5" style="background: var(--light-bg);">
+<!-- Nilai-Nilai HIMASTI (Hardcode aman karena ini nilai inti organisasi) -->
+<section class="py-5">
     <div class="container">
         <div class="text-center mb-5">
             <h6 class="text-uppercase fw-bold" style="color: var(--accent);">Prinsip Kami</h6>
@@ -279,7 +233,7 @@ include 'includes/navbar.php';
 </section>
 
 <!-- Struktur Pengurus -->
-<section class="py-5">
+<section class="py-5" style="background: var(--light-bg);">
     <div class="container">
         <div class="text-center mb-5">
             <h6 class="text-uppercase fw-bold" style="color: var(--accent);">Tim Kami</h6>
@@ -295,11 +249,11 @@ include 'includes/navbar.php';
                 <div class="card border-0 shadow-sm h-100 text-center">
                     <div class="card-body p-4">
                         <div class="rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 120px; height: 120px; background: var(--light-bg); overflow: hidden;">
-                            <?php if (!empty($p['foto'])): ?>
-                                <img src="<?= $p['foto'] ?>" alt="<?= htmlspecialchars($p['nama']) ?>" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.src='https://via.placeholder.com/120x120/1a2a3a/ffffff?text=Foto'">
-                            <?php else: ?>
-                                <i class="bi bi-person-fill" style="font-size: 3rem; color: var(--primary-dark);"></i>
-                            <?php endif; ?>
+                            <!-- PERBAIKAN: Fallback ke avatar-default.jpg untuk foto pengurus -->
+                            <img src="assets/uploads/<?= htmlspecialchars($p['foto']) ?>" 
+                                 alt="<?= htmlspecialchars($p['nama']) ?>" 
+                                 style="width: 100%; height: 100%; object-fit: cover;" 
+                                 onerror="this.src='assets/uploads/avatar-default.jpg'">
                         </div>
                         <h5 class="mb-1" style="color: var(--primary-dark);"><?= htmlspecialchars($p['nama']) ?></h5>
                         <p class="mb-2" style="color: var(--accent); font-weight: 600; font-size: 14px;"><?= htmlspecialchars($p['jabatan']) ?></p>
@@ -310,8 +264,8 @@ include 'includes/navbar.php';
             <?php endforeach; ?>
         </div>
         <?php else: ?>
-        <div class="alert alert-info text-center">
-            <i class="bi bi-info-circle"></i> Data pengurus inti belum tersedia. Silakan tambahkan melalui admin panel.
+        <div class="alert alert-info text-center p-4">
+            <i class="bi bi-info-circle me-2"></i> Data pengurus inti belum tersedia.
         </div>
         <?php endif; ?>
 
@@ -324,11 +278,11 @@ include 'includes/navbar.php';
                 <div class="card border-0 shadow-sm h-100 text-center">
                     <div class="card-body p-4">
                         <div class="rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 100px; height: 100px; background: var(--light-bg); overflow: hidden;">
-                            <?php if (!empty($p['foto'])): ?>
-                                <img src="<?= $p['foto'] ?>" alt="<?= htmlspecialchars($p['nama']) ?>" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.src='https://via.placeholder.com/100x100/1a2a3a/ffffff?text=Foto'">
-                            <?php else: ?>
-                                <i class="bi bi-person-fill" style="font-size: 2.5rem; color: var(--primary-dark);"></i>
-                            <?php endif; ?>
+                            <!-- PERBAIKAN: Fallback ke avatar-default.jpg (bukan logo!) -->
+                            <img src="assets/uploads/<?= htmlspecialchars($p['foto']) ?>" 
+                                 alt="<?= htmlspecialchars($p['nama']) ?>" 
+                                 style="width: 100%; height: 100%; object-fit: cover;" 
+                                 onerror="this.src='assets/uploads/avatar-default.jpg'">
                         </div>
                         <h6 class="mb-1" style="color: var(--primary-dark);"><?= htmlspecialchars($p['nama']) ?></h6>
                         <small style="color: var(--accent); font-weight: 600;"><?= htmlspecialchars($p['jabatan']) ?></small>
@@ -343,7 +297,7 @@ include 'includes/navbar.php';
 
 <!-- Program Unggulan -->
 <?php if (!empty($program_unggulan)): ?>
-<section class="py-5" style="background: var(--light-bg);">
+<section class="py-5">
     <div class="container">
         <div class="text-center mb-5">
             <h6 class="text-uppercase fw-bold" style="color: var(--accent);">Kegiatan Kami</h6>
@@ -362,6 +316,15 @@ include 'includes/navbar.php';
                 </div>
             </div>
             <?php endforeach; ?>
+        </div>
+    </div>
+</section>
+<?php else: ?>
+<!-- Opsional: Tampilkan ini jika program unggulan kosong -->
+<section class="py-5">
+    <div class="container text-center">
+        <div class="alert alert-info d-inline-block">
+            <i class="bi bi-info-circle me-2"></i> Program unggulan sedang dalam proses pembaruan.
         </div>
     </div>
 </section>
@@ -384,4 +347,4 @@ include 'includes/navbar.php';
     </div>
 </section>
 
-<?php include 'includes/footer.php'; ?> 
+<?php include 'includes/footer.php'; ?>

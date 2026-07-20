@@ -1,4 +1,3 @@
-
 <?php
 // includes/navbar.php
 // Navbar untuk website publik - Prodi Informatika IT Del
@@ -49,15 +48,23 @@ try {
 <!-- Main Navbar -->
 <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
     <div class="container">
-       <a class="navbar-brand d-flex align-items-center" href="<?= BASE_URL ?>">
-    <div class="logo-box me-2">
-        <img src="<?= BASE_URL ?>assets/logo-himasti.jpeg" alt="Logo HIMASTI" height="50" class="rounded">
-    </div>
-    <div>
-        <div class="fw-bold text-white" style="font-size: 20px; letter-spacing: 1px;">HIMASTI</div>
-        <small class="text-white-50" style="font-size: 11px;">Institut Teknologi Del</small>
-    </div>
-</a>
+        <a class="navbar-brand d-flex align-items-center" href="<?= BASE_URL ?>">
+            
+            <!-- Logo Container -->
+            <div class="me-2" style="background: white; padding: 5px; border-radius: 5px; height: 50px; width: 50px; display: flex; align-items: center; justify-content: center; overflow: hidden;">
+                
+                <!-- PERBAIKAN MUTLAK: Menggunakan BASE_URL agar path menjadi absolut dan 100% benar -->
+                <img src="<?= BASE_URL ?>assets/uploads/logo-himasti.jpeg" 
+                     alt="Logo HIMASTI" 
+                     style="max-width: 100%; max-height: 100%; object-fit: contain;">
+                     
+            </div>
+            
+            <div>
+                <div class="fw-bold text-white" style="font-size: 20px; letter-spacing: 1px;">HIMASTI</div>
+                <small class="text-white-50" style="font-size: 11px;">Institut Teknologi Del</small>
+            </div>
+        </a>
 
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
             <span class="navbar-toggler-icon"></span>
