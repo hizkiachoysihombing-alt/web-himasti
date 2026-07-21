@@ -159,9 +159,9 @@ include 'includes/navbar.php';
         <div class="row g-4">
             <?php foreach ($dosen_list as $dosen): ?>
             <div class="col-md-6 col-lg-4">
-                <!-- Kartu dosen dengan hover effect -->
+                <!-- PERBAIKAN 1: Tambahkan folder 'detail/' pada onclick card -->
                 <div class="card border-0 shadow-sm h-100 dosen-card" style="transition: all 0.3s ease; cursor: pointer;" 
-                     onclick="window.location.href='detail-dosen.php?id=<?= $dosen['id'] ?>';">
+                     onclick="window.location.href='detail/detail-dosen.php?id=<?= $dosen['id'] ?>';">
                     <div class="card-body text-center p-4">
                         <!-- Foto -->
                         <div class="rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" 
@@ -246,8 +246,8 @@ include 'includes/navbar.php';
                             </a>
                             <?php endif; ?>
 
-                            <!-- Tombol Lihat Profil -->
-                            <a href="detail-dosen.php?id=<?= $dosen['id'] ?>" 
+                            <!-- PERBAIKAN 2: Tambahkan folder 'detail/' pada href tombol Lihat Profil -->
+                            <a href="detail/detail-dosen.php?id=<?= $dosen['id'] ?>" 
                                class="btn btn-sm btn-primary" 
                                onclick="event.stopPropagation();">
                                 <i class="bi bi-person-lines-fill"></i> Lihat Profil

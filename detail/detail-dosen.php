@@ -1,5 +1,7 @@
 <?php
-require_once 'config/database.php';
+// PERBAIKAN: Tambahkan ../ untuk mundur satu folder ke root
+require_once '../config/database.php';
+require_once '../includes/functions.php';
 
 // Ambil ID dosen dari URL
 $id = $_GET['id'] ?? 0;
@@ -14,18 +16,19 @@ try {
     $dosen = $stmt->fetch();
     
     if (!$dosen) {
-        header("Location: dosen.php");
+        header("Location: ../dosen.php");
         exit;
     }
 } catch (PDOException $e) {
-    header("Location: dosen.php");
+    header("Location: ../dosen.php");
     exit;
 }
 
-$page_title = $dosen['name'] . " - HIMASTI IT Del";
+$page_title = htmlspecialchars($dosen['name']) . " - HIMASTI IT Del";
 
-include 'includes/header.php';
-include 'includes/navbar.php';
+// PERBAIKAN: Tambahkan ../ pada semua include
+include '../includes/header.php';
+include '../includes/navbar.php';
 ?>
 
 <!-- Hero Section -->
@@ -36,8 +39,8 @@ include 'includes/navbar.php';
                 <h1 class="display-5 fw-bold mb-3">Profil Dosen</h1>
                 <nav aria-label="breadcrumb">
                     <ol class="breadcrumb justify-content-center mb-0">
-                        <li class="breadcrumb-item"><a href="index.php" class="text-white-50 text-decoration-none">Beranda</a></li>
-                        <li class="breadcrumb-item"><a href="dosen.php" class="text-white-50 text-decoration-none">Dosen</a></li>
+                        <li class="breadcrumb-item"><a href="../index.php" class="text-white-50 text-decoration-none">Beranda</a></li>
+                        <li class="breadcrumb-item"><a href="../dosen.php" class="text-white-50 text-decoration-none">Dosen</a></li>
                         <li class="breadcrumb-item active text-white" aria-current="page">Detail</li>
                     </ol>
                 </nav>
@@ -57,7 +60,8 @@ include 'includes/navbar.php';
                         <div class="rounded-circle mx-auto mb-4 d-flex align-items-center justify-content-center" 
                              style="width: 200px; height: 200px; background: #f4f6f8; overflow: hidden;">
                             <?php if (!empty($dosen['photo'])): ?>
-                                <img src="assets/uploads/<?= htmlspecialchars($dosen['photo']) ?>"
+                                <!-- PERBAIKAN: Tambahkan ../ pada path gambar -->
+                                <img src="../assets/uploads/<?= htmlspecialchars($dosen['photo']) ?>"
                                      alt="<?= htmlspecialchars($dosen['name']) ?>"
                                      style="width: 100%; height: 100%; object-fit: cover;">
                             <?php else: ?>
@@ -67,9 +71,9 @@ include 'includes/navbar.php';
 
                         <h3 class="mb-2" style="color: var(--primary-dark);">
                             <?php if (!empty($dosen['title_front'])): ?>
-                            <small><?= htmlspecialchars($dosen['title_front']) ?></small>
+                            <small><?= htmlspecialchars($dosen['title_front']) ?></small><br>
                             <?php endif; ?>
-                            <br><?= htmlspecialchars($dosen['name']) ?>
+                            <?= htmlspecialchars($dosen['name']) ?>
                             <?php if (!empty($dosen['title_behind'])): ?>
                             <small>, <?= htmlspecialchars($dosen['title_behind']) ?></small>
                             <?php endif; ?>
@@ -85,46 +89,40 @@ include 'includes/navbar.php';
                         </p>
                         <?php endif; ?>
 
-                        <div class="d-flex justify-content-center gap-2 mb-4">
+                        <div class="d-flex justify-content-center gap-2 mb-4 flex-wrap">
                             <?php if (!empty($dosen['email'])): ?>
-                            <a href="mailto:<?= htmlspecialchars($dosen['email']) ?>" 
-                               class="btn btn-primary" title="Email">
+                            <a href="mailto:<?= htmlspecialchars($dosen['email']) ?>" class="btn btn-primary btn-sm" title="Email">
                                 <i class="bi bi-envelope"></i> Email
                             </a>
                             <?php endif; ?>
 
                             <?php if (!empty($dosen['google_scholar'])): ?>
-                            <a href="<?= htmlspecialchars($dosen['google_scholar']) ?>" 
-                               target="_blank" class="btn btn-outline-secondary" title="Google Scholar">
+                            <a href="<?= htmlspecialchars($dosen['google_scholar']) ?>" target="_blank" class="btn btn-outline-secondary btn-sm" title="Google Scholar">
                                 <i class="bi bi-mortarboard"></i> Scholar
                             </a>
                             <?php endif; ?>
 
                             <?php if (!empty($dosen['orcid'])): ?>
-                            <a href="<?= htmlspecialchars($dosen['orcid']) ?>" 
-                               target="_blank" class="btn btn-outline-info" title="ORCID">
+                            <a href="<?= htmlspecialchars($dosen['orcid']) ?>" target="_blank" class="btn btn-outline-info btn-sm" title="ORCID">
                                 <i class="bi bi-link-45deg"></i> ORCID
                             </a>
                             <?php endif; ?>
 
                             <?php if (!empty($dosen['website'])): ?>
-                            <a href="<?= htmlspecialchars($dosen['website']) ?>" 
-                               target="_blank" class="btn btn-outline-success" title="Website">
+                            <a href="<?= htmlspecialchars($dosen['website']) ?>" target="_blank" class="btn btn-outline-success btn-sm" title="Website">
                                 <i class="bi bi-globe"></i> Website
                             </a>
                             <?php endif; ?>
                         </div>
 
                         <?php if (!empty($dosen['expertise'])): ?>
-                        <div class="mb-3">
+                        <div class="mb-3 text-start">
                             <h6 class="text-muted mb-2">Keahlian:</h6>
                             <?php
                             $expertise_list = explode(',', $dosen['expertise']);
                             foreach ($expertise_list as $exp):
                             ?>
-                            <span class="badge bg-primary bg-opacity-10 text-primary me-1 mb-1">
-                                <?= htmlspecialchars(trim($exp)) ?>
-                            </span>
+                            <span class="badge bg-primary bg-opacity-10 text-primary me-1 mb-1"><?= htmlspecialchars(trim($exp)) ?></span>
                             <?php endforeach; ?>
                         </div>
                         <?php endif; ?>
@@ -134,10 +132,9 @@ include 'includes/navbar.php';
 
             <!-- Detail Informasi -->
             <div class="col-lg-8">
-                <!-- Informasi Pribadi -->
                 <div class="card border-0 shadow-sm mb-4">
                     <div class="card-header bg-white">
-                        <h5 class="mb-0"> Informasi Pribadi</h5>
+                        <h5 class="mb-0">Informasi Pribadi</h5>
                     </div>
                     <div class="card-body">
                         <div class="row mb-3">
@@ -145,25 +142,6 @@ include 'includes/navbar.php';
                                 <strong class="text-muted">Nama Lengkap:</strong>
                                 <p><?= htmlspecialchars($dosen['name']) ?></p>
                             </div>
-                            <?php if (!empty($dosen['title_front']) || !empty($dosen['title_behind'])): ?>
-                            <div class="col-md-6">
-                                <strong class="text-muted">Gelar:</strong>
-                                <p>
-                                    <?= htmlspecialchars($dosen['title_front'] ?? '') ?>
-                                    <?= htmlspecialchars($dosen['title_behind'] ?? '') ?>
-                                </p>
-                            </div>
-                            <?php endif; ?>
-                        </div>
-
-                        <div class="row mb-3">
-                            <?php if (!empty($dosen['position'])): ?>
-                            <div class="col-md-6">
-                                <strong class="text-muted">Jabatan:</strong>
-                                <p><?= htmlspecialchars($dosen['position']) ?></p>
-                            </div>
-                            <?php endif; ?>
-                            
                             <?php if (!empty($dosen['education'])): ?>
                             <div class="col-md-6">
                                 <strong class="text-muted">Pendidikan Terakhir:</strong>
@@ -171,7 +149,6 @@ include 'includes/navbar.php';
                             </div>
                             <?php endif; ?>
                         </div>
-
                         <div class="row">
                             <?php if (!empty($dosen['email'])): ?>
                             <div class="col-md-6">
@@ -179,7 +156,6 @@ include 'includes/navbar.php';
                                 <p><a href="mailto:<?= htmlspecialchars($dosen['email']) ?>"><?= htmlspecialchars($dosen['email']) ?></a></p>
                             </div>
                             <?php endif; ?>
-                            
                             <?php if (!empty($dosen['phone'])): ?>
                             <div class="col-md-6">
                                 <strong class="text-muted">Telepon:</strong>
@@ -190,7 +166,6 @@ include 'includes/navbar.php';
                     </div>
                 </div>
 
-                <!-- Bidang Keahlian -->
                 <?php if (!empty($dosen['research_interest']) || !empty($dosen['expertise'])): ?>
                 <div class="card border-0 shadow-sm mb-4">
                     <div class="card-header bg-white">
@@ -203,86 +178,23 @@ include 'includes/navbar.php';
                             <p><?= htmlspecialchars($dosen['research_interest']) ?></p>
                         </div>
                         <?php endif; ?>
-
-                        <?php if (!empty($dosen['expertise'])): ?>
-                        <div>
-                            <strong class="text-muted">Expertise:</strong>
-                            <div class="mt-2">
-                                <?php
-                                $expertise_list = explode(',', $dosen['expertise']);
-                                foreach ($expertise_list as $exp):
-                                ?>
-                                <span class="badge bg-primary bg-opacity-10 text-primary me-1 mb-1">
-                                    <?= htmlspecialchars(trim($exp)) ?>
-                                </span>
-                                <?php endforeach; ?>
-                            </div>
-                        </div>
-                        <?php endif; ?>
                     </div>
                 </div>
                 <?php endif; ?>
 
-                <!-- Publikasi & Link Akademik -->
-                <?php if (!empty($dosen['google_scholar']) || !empty($dosen['orcid']) || !empty($dosen['website'])): ?>
-                <div class="card border-0 shadow-sm mb-4">
-                    <div class="card-header bg-white">
-                        <h5 class="mb-0">📚 Publikasi & Link Akademik</h5>
-                    </div>
-                    <div class="card-body">
-                        <div class="row">
-                            <?php if (!empty($dosen['google_scholar'])): ?>
-                            <div class="col-md-4 mb-3">
-                                <a href="<?= htmlspecialchars($dosen['google_scholar']) ?>" 
-                                   target="_blank" class="text-decoration-none">
-                                    <i class="bi bi-mortarboard text-primary"></i>
-                                    <strong>Google Scholar</strong>
-                                    <p class="text-muted small mb-0">Lihat publikasi penelitian</p>
-                                </a>
-                            </div>
-                            <?php endif; ?>
-
-                            <?php if (!empty($dosen['orcid'])): ?>
-                            <div class="col-md-4 mb-3">
-                                <a href="<?= htmlspecialchars($dosen['orcid']) ?>" 
-                                   target="_blank" class="text-decoration-none">
-                                    <i class="bi bi-link-45deg text-info"></i>
-                                    <strong>ORCID</strong>
-                                    <p class="text-muted small mb-0">Identitas peneliti</p>
-                                </a>
-                            </div>
-                            <?php endif; ?>
-
-                            <?php if (!empty($dosen['website'])): ?>
-                            <div class="col-md-4 mb-3">
-                                <a href="<?= htmlspecialchars($dosen['website']) ?>" 
-                                   target="_blank" class="text-decoration-none">
-                                    <i class="bi bi-globe text-success"></i>
-                                    <strong>Website</strong>
-                                    <p class="text-muted small mb-0">Website personal</p>
-                                </a>
-                            </div>
-                            <?php endif; ?>
-                        </div>
-                    </div>
-                </div>
-                <?php endif; ?>
-
-                <!-- Deskripsi/Profil -->
                 <?php if (!empty($dosen['profile'])): ?>
                 <div class="card border-0 shadow-sm mb-4">
                     <div class="card-header bg-white">
                         <h5 class="mb-0">👤 Tentang Saya</h5>
                     </div>
                     <div class="card-body">
-                        <p><?= nl2br(htmlspecialchars($dosen['profile'])) ?></p>
+                        <p style="line-height: 1.8;"><?= nl2br(htmlspecialchars($dosen['profile'])) ?></p>
                     </div>
                 </div>
                 <?php endif; ?>
 
-                <!-- Tombol Kembali -->
                 <div class="text-center mt-4">
-                    <a href="dosen.php" class="btn btn-secondary btn-lg">
+                    <a href="../dosen.php" class="btn btn-secondary btn-lg">
                         <i class="bi bi-arrow-left"></i> Kembali ke Daftar Dosen
                     </a>
                 </div>
@@ -291,4 +203,5 @@ include 'includes/navbar.php';
     </div>
 </section>
 
-<?php include 'includes/footer.php'; ?>
+<!-- PERBAIKAN: Tambahkan ../ pada footer -->
+<?php include '../includes/footer.php'; ?>
