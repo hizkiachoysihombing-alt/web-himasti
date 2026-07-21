@@ -140,28 +140,26 @@ include 'includes/navbar.php';
             </div>
 
             <!-- Slide 4: Fasilitas -->
-            <div class="carousel-item">
-                <div class="position-absolute w-100 h-100" style="background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.7)), url('assets/uploads/fasilitas.jpg'); background-size: cover; background-position: center;"></div>
-                <div class="container position-relative h-100">
-                    <div class="row h-100 align-items-center">
-                        <div class="col-lg-8 text-white">
-                            <h1 class="display-3 fw-bold mb-4">Fasilitas Modern dan Lengkap</h1>
-                            <p class="lead mb-4">Laboratorium komputer dengan perangkat terbaru untuk mendukung pembelajaran praktis.</p>
-                            <div class="d-flex gap-3">
-                                <a href="profil.php" class="btn btn-primary btn-lg">
-                                    <i class="fas fa-laptop me-2"></i>Lihat Fasilitas
-                                </a>
-                                <a href="kontak.php" class="btn btn-outline-light btn-lg">
-                                    <i class="fas fa-envelope me-2"></i>Hubungi Kami
-                                </a>
-                            </div>
-                        </div>
-                    </div>
+<div class="carousel-item">
+    <div class="position-absolute w-100 h-100" style="background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.7)), url('assets/uploads/fasilitas.jpg'); background-size: cover; background-position: center;"></div>
+    <div class="container position-relative h-100">
+        <div class="row h-100 align-items-center">
+            <div class="col-lg-8 text-white">
+                <h1 class="display-3 fw-bold mb-4">Fasilitas Modern dan Lengkap</h1>
+                <p class="lead mb-4">Laboratorium komputer dengan perangkat terbaru untuk mendukung pembelajaran praktis.</p>
+                <div class="d-flex gap-3">
+                    <!-- PERBAIKAN: Pastikan href mengarah ke fasilitas.php -->
+                    <a href="fasilitas.php" class="btn btn-primary btn-lg">
+                        <i class="fas fa-laptop me-2"></i>Lihat Fasilitas
+                    </a>
+                    <a href="kontak.php" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-envelope me-2"></i>Hubungi Kami
+                    </a>
                 </div>
             </div>
-
         </div>
-
+    </div>
+</div>
         <!-- Carousel Controls -->
         <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
             <span class="carousel-control-prev-icon" aria-hidden="true"></span>
