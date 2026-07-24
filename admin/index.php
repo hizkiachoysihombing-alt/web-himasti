@@ -1,6 +1,6 @@
 <?php
 // admin/index.php - Container Utama Admin Panel
-require_once 'cek-login.php';
+require_once '../cek-login.php';
 require_once '../config/database.php';
 require_once '../config/auth.php';
 

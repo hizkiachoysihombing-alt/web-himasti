@@ -6,7 +6,7 @@ require_once 'config/database.php';
 $page_title = 'Profil HIMASTI - Himpunan Mahasiswa Sarjana Informatika';
 
 // ========================================
-// 1. AMBIL SEMUA DATA SETTINGS DALAM 1 QUERY (Efisien & Profesional)
+// 1. AMBIL SEMUA DATA SETTINGS
 // ========================================
 $settings = [];
 try {
@@ -18,44 +18,13 @@ try {
     error_log("Gagal mengambil data profil: " . $e->getMessage());
 }
 
-// Assign ke variabel dengan fallback pesan profesional yang singkat
-$visi            = $settings['visi'] ?? 'Data visi sedang dalam proses pembaruan oleh pengurus baru.';
-$misi_text       = $settings['misi'] ?? 'Data misi sedang dalam proses pembaruan oleh pengurus baru.';
+$visi            = $settings['visi'] ?? 'Data visi sedang dalam proses pembaruan.';
+$misi_text       = $settings['misi'] ?? 'Data misi sedang dalam proses pembaruan.';
 $tentang_himasti = $settings['tentang'] ?? 'Deskripsi HIMASTI sedang dalam proses pembaruan.';
 $sejarah_himasti = $settings['sejarah'] ?? 'Sejarah HIMASTI sedang dalam proses dokumentasi ulang.';
 
 // ========================================
-// 2. AMBIL DATA PENGURUS (Tanpa Dummy Data)
-// ========================================
-$pengurus_inti = [];
-$pengurus_koor = [];
-
-try {
-    $stmt = $pdo->query("SELECT * FROM pengurus WHERE is_active = 1 ORDER BY kategori ASC, urutan ASC");
-    $pengurus_raw = $stmt->fetchAll();
-    
-    foreach ($pengurus_raw as $p) {
-        $pengurus_data = [
-            'jabatan' => $p['jabatan'],
-            'nama' => $p['nama'],
-            // Semua foto sekarang konsisten diambil dari assets/uploads/
-            'foto' => !empty($p['foto']) ? $p['foto'] : 'avatar-default.jpg', 
-            'prodi' => $p['prodi'] ?: 'Informatika',
-            'kategori' => $p['kategori']
-        ];
-        
-        if ($p['kategori'] === 'inti') {
-            $pengurus_inti[] = $pengurus_data;
-        } elseif ($p['kategori'] === 'koordinator') {
-            $pengurus_koor[] = $pengurus_data;
-        }
-    }
-} catch (PDOException $e) {
-    error_log("Gagal mengambil data pengurus: " . $e->getMessage());
-}
-
-// ========================================
-// 3. AMBIL DATA PROGRAM UNGGULAN (Tanpa Dummy Data)
+// 2. AMBIL DATA PROGRAM UNGGULAN
 // ========================================
 $program_unggulan = [];
 try {
@@ -66,12 +35,12 @@ try {
 }
 
 // ========================================
-// 4. HITUNG STATISTIK
+// 3. HITUNG STATISTIK
 // ========================================
 $jumlah_pengurus = 0;
 $jumlah_program = 0;
 try {
-    $jumlah_pengurus = $pdo->query("SELECT COUNT(*) FROM pengurus WHERE is_active = 1")->fetchColumn() ?: 0;
+    $jumlah_pengurus = $pdo->query("SELECT COUNT(*) FROM members WHERE is_active = 1")->fetchColumn() ?: 0;
     $jumlah_program = $pdo->query("SELECT COUNT(*) FROM program_unggulan WHERE is_active = 1")->fetchColumn() ?: 0;
 } catch (PDOException $e) {
     // Biarkan 0 jika error
@@ -104,7 +73,6 @@ include 'includes/navbar.php';
     <div class="container">
         <div class="row align-items-center mb-5">
             <div class="col-lg-6 mb-4 mb-lg-0 text-center">
-                <!-- PERBAIKAN: Gunakan Logo HIMASTI, bukan avatar -->
                 <img src="assets/uploads/logo-himasti.jpeg" 
                      alt="Logo HIMASTI" 
                      class="img-fluid rounded shadow"
@@ -184,7 +152,7 @@ include 'includes/navbar.php';
     </div>
 </section>
 
-<!-- Nilai-Nilai HIMASTI (Hardcode aman karena ini nilai inti organisasi) -->
+<!-- Nilai-Nilai HIMASTI -->
 <section class="py-5">
     <div class="container">
         <div class="text-center mb-5">
@@ -232,7 +200,7 @@ include 'includes/navbar.php';
     </div>
 </section>
 
-<!-- Struktur Pengurus -->
+<!-- Struktur Pengurus (SUDAH DIBERSIHKAN) -->
 <section class="py-5" style="background: var(--light-bg);">
     <div class="container">
         <div class="text-center mb-5">
@@ -241,56 +209,91 @@ include 'includes/navbar.php';
             <p class="text-muted">Pengurus HIMASTI Periode 2025/2026</p>
         </div>
 
-        <!-- Pengurus Inti -->
-        <?php if (!empty($pengurus_inti)): ?>
-        <div class="row g-4 justify-content-center mb-5">
-            <?php foreach ($pengurus_inti as $p): ?>
-            <div class="col-lg-3 col-md-6">
-                <div class="card border-0 shadow-sm h-100 text-center">
-                    <div class="card-body p-4">
-                        <div class="rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 120px; height: 120px; background: var(--light-bg); overflow: hidden;">
-                            <!-- PERBAIKAN: Fallback ke avatar-default.jpg untuk foto pengurus -->
-                            <img src="assets/uploads/<?= htmlspecialchars($p['foto']) ?>" 
-                                 alt="<?= htmlspecialchars($p['nama']) ?>" 
-                                 style="width: 100%; height: 100%; object-fit: cover;" 
-                                 onerror="this.src='assets/uploads/avatar-default.jpg'">
-                        </div>
-                        <h5 class="mb-1" style="color: var(--primary-dark);"><?= htmlspecialchars($p['nama']) ?></h5>
-                        <p class="mb-2" style="color: var(--accent); font-weight: 600; font-size: 14px;"><?= htmlspecialchars($p['jabatan']) ?></p>
-                        <small class="text-muted"><?= htmlspecialchars($p['prodi']) ?></small>
-                    </div>
-                </div>
-            </div>
-            <?php endforeach; ?>
+        <?php
+        try {
+            $divisions = $pdo->query("
+                SELECT d.*, 
+                       (SELECT COUNT(*) FROM members WHERE division_id = d.id AND is_active = 1) as member_count
+                FROM divisions d
+                WHERE d.is_active = 1
+                ORDER BY d.sort_order, d.name
+            ")->fetchAll();
+        } catch (PDOException $e) {
+            $divisions = [];
+        }
+        ?>
+
+        <?php if (empty($divisions)): ?>
+        <div class="alert alert-info text-center p-4">
+            <i class="bi bi-info-circle me-2"></i> Data pengurus belum tersedia.
         </div>
         <?php else: ?>
-        <div class="alert alert-info text-center p-4">
-            <i class="bi bi-info-circle me-2"></i> Data pengurus inti belum tersedia.
-        </div>
-        <?php endif; ?>
-
-        <!-- Koordinator Divisi -->
-        <?php if (!empty($pengurus_koor)): ?>
-        <h4 class="text-center mb-4" style="color: var(--primary-dark);">Koordinator Divisi</h4>
-        <div class="row g-4 justify-content-center">
-            <?php foreach ($pengurus_koor as $p): ?>
-            <div class="col-lg-3 col-md-6">
-                <div class="card border-0 shadow-sm h-100 text-center">
-                    <div class="card-body p-4">
-                        <div class="rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 100px; height: 100px; background: var(--light-bg); overflow: hidden;">
-                            <!-- PERBAIKAN: Fallback ke avatar-default.jpg (bukan logo!) -->
-                            <img src="assets/uploads/<?= htmlspecialchars($p['foto']) ?>" 
-                                 alt="<?= htmlspecialchars($p['nama']) ?>" 
-                                 style="width: 100%; height: 100%; object-fit: cover;" 
-                                 onerror="this.src='assets/uploads/avatar-default.jpg'">
+            <?php foreach ($divisions as $div): ?>
+                <?php
+                $stmt = $pdo->prepare("
+                    SELECT * FROM members 
+                    WHERE division_id = ? AND is_active = 1
+                    ORDER BY 
+                        CASE role WHEN 'head' THEN 0 ELSE 1 END,
+                        sort_order ASC, name ASC
+                ");
+                $stmt->execute([$div['id']]);
+                $members = $stmt->fetchAll();
+                ?>
+                
+                <?php if (!empty($members)): ?>
+                <h4 class="text-center mb-4" style="color: var(--primary-dark);">
+                    <?= htmlspecialchars($div['name']) ?>
+                </h4>
+                <?php if (!empty($div['description'])): ?>
+                <p class="text-center text-muted mb-4"><?= htmlspecialchars($div['description']) ?></p>
+                <?php endif; ?>
+                
+                <div class="row g-4 justify-content-center mb-5">
+                    <?php foreach ($members as $m): ?>
+                    <div class="col-lg-3 col-md-6">
+                        <div class="card border-0 shadow-sm h-100 text-center">
+                            <div class="card-body p-4">
+                                <div class="rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" 
+                                     style="width: 120px; height: 120px; background: var(--light-bg); overflow: hidden; 
+                                            border: 3px solid <?= $m['role'] === 'head' ? 'var(--primary)' : 'var(--light-bg)' ?>;">
+                                    <?php 
+                                    $foto_path = 'assets/uploads/' . $m['photo'];
+                                    $has_foto = !empty($m['photo']) && $m['photo'] !== 'avatar-default.jpg' && file_exists($foto_path);
+                                    ?>
+                                    <?php if ($has_foto): ?>
+                                        <img src="<?= htmlspecialchars($foto_path) ?>" 
+                                             alt="<?= htmlspecialchars($m['name']) ?>" 
+                                             style="width: 100%; height: 100%; object-fit: cover;">
+                                    <?php else: ?>
+                                        <img src="assets/uploads/avatar-default.jpg" 
+                                             alt="<?= htmlspecialchars($m['name']) ?>" 
+                                             style="width: 100%; height: 100%; object-fit: cover;"
+                                             onerror="this.style.display='none'; this.parentElement.innerHTML='<i class=\\'fas fa-user\\' style=\\'font-size: 40px; color: #95a5a6;\\'></i>';">
+                                    <?php endif; ?>
+                                </div>
+                                
+                                <h5 class="mb-1" style="color: var(--primary-dark);"><?= htmlspecialchars($m['name']) ?></h5>
+                                
+                                <!-- PERBAIKAN: Hanya tampilkan Role (Ketua/Anggota), TANPA badge Kepala Divisi -->
+                                <?php if (!empty($m['role'])): ?>
+                                <p class="mb-2" style="color: var(--accent); font-weight: 600; font-size: 14px;">
+                                    <?= $m['role'] === 'head' ? 'Ketua' : 'Anggota' ?>
+                                </p>
+                                <?php endif; ?>
+                                
+                                <?php if (!empty($m['angkatan'])): ?>
+                                <small class="text-muted">
+                                    <i class="fas fa-graduation-cap me-1"></i>Angkatan <?= htmlspecialchars($m['angkatan']) ?>
+                                </small>
+                                <?php endif; ?>
+                            </div>
                         </div>
-                        <h6 class="mb-1" style="color: var(--primary-dark);"><?= htmlspecialchars($p['nama']) ?></h6>
-                        <small style="color: var(--accent); font-weight: 600;"><?= htmlspecialchars($p['jabatan']) ?></small>
                     </div>
+                    <?php endforeach; ?>
                 </div>
-            </div>
+                <?php endif; ?>
             <?php endforeach; ?>
-        </div>
         <?php endif; ?>
     </div>
 </section>
@@ -320,7 +323,6 @@ include 'includes/navbar.php';
     </div>
 </section>
 <?php else: ?>
-<!-- Opsional: Tampilkan ini jika program unggulan kosong -->
 <section class="py-5">
     <div class="container text-center">
         <div class="alert alert-info d-inline-block">
@@ -347,4 +349,4 @@ include 'includes/navbar.php';
     </div>
 </section>
 
-<?php include 'includes/footer.php'; ?>
+<?php include 'includes/footer.php'; ?>     

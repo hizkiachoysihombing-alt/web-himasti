@@ -34,18 +34,31 @@
                     <li><a href="<?= BASE_URL ?>kontak.php">Kontak</a></li>
                 </ul>
             </div>
-
-            <!-- Kolom 3: Akademik -->
-            <div class="col-lg-3 col-md-6 mb-4 mb-lg-0">
-                <h5 class="footer-title">Akademik</h5>
-                <ul class="footer-links">
-                    <li><a href="#">Kurikulum</a></li>
-                    <li><a href="#">Kalender Akademik</a></li>
-                    <li><a href="#">Panduan Akademik</a></li>
-                    <li><a href="#">Tugas Akhir</a></li>
-                    <li><a href="#">MBKM</a></li>
-                </ul>
-            </div>
+            
+<!-- Akademik -->
+<div class="col-lg-3 col-md-6 mb-4 mb-lg-0">
+    <h5 style="color: white; font-weight: 700; margin-bottom: 20px; font-size: 18px; position: relative; padding-bottom: 10px;">
+        Akademik
+        <span style="position: absolute; bottom: 0; left: 0; width: 40px; height: 3px; background: #4a90a4;"></span>
+    </h5>
+    <ul class="list-unstyled" style="line-height: 2;">
+        <li class="mb-2">
+            <a href="akademik.php#bagian-kurikulum" style="color: #b0bec5; text-decoration: none; transition: color 0.3s;" onmouseover="this.style.color='#ffffff'" onmouseout="this.style.color='#b0bec5'">
+                <i class="fas fa-book me-2"></i>Kurikulum
+            </a>
+        </li>
+        <li class="mb-2">
+            <a href="akademik.php#bagian-panduan" style="color: #b0bec5; text-decoration: none; transition: color 0.3s;" onmouseover="this.style.color='#ffffff'" onmouseout="this.style.color='#b0bec5'">
+                <i class="fas fa-file-alt me-2"></i>Panduan Akademik
+            </a>
+        </li>
+        <li class="mb-2">
+            <a href="akademik.php#bagian-kalender" style="color: #b0bec5; text-decoration: none; transition: color 0.3s;" onmouseover="this.style.color='#ffffff'" onmouseout="this.style.color='#b0bec5'">
+                <i class="fas fa-calendar-alt me-2"></i>Kalender Akademik
+            </a>
+        </li>
+    </ul>
+</div>
 
             <!-- Kolom 4: Kontak -->
             <div class="col-lg-3 col-md-6">
